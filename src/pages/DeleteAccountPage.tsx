@@ -8,18 +8,81 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const DeleteAccountPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [reason, setReason] = useState('No longer using the app');
   const [confirmed, setConfirmed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !confirmed) return;
-    setSubmitted(true);
+    setSubmitError(null);
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      setSubmitError('Please enter a valid account email address.');
+      return;
+    }
+
+    if (!confirmed) {
+      setSubmitError('Please confirm that you understand account deletion is permanent.');
+      return;
+    }
+
+    if (!supabase) {
+      console.error(
+        'Supabase is not configured. Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY.'
+      );
+      setSubmitError(
+        'Deletion service is temporarily unavailable. Please email your request directly to'
+      );
+      return;
+    }
+
+    const combinedReason = username.trim()
+      ? `${reason.trim()} (Username: ${username.trim()})`
+      : reason.trim() || null;
+
+    setIsSubmitting(true);
+    try {
+      const { error } = await supabase.from('deletion_requests').insert([
+        {
+          email: normalizedEmail,
+          reason: combinedReason,
+          status: 'pending',
+        },
+      ]);
+
+      if (error) {
+        console.error('Failed to record deletion request:', error.message);
+        setSubmitError(
+          'We could not record your deletion request right now. Please try again or email'
+        );
+        return;
+      }
+
+      setSubmittedEmail(normalizedEmail);
+      setSubmitted(true);
+      setEmail('');
+      setUsername('');
+      setReason('No longer using the app');
+      setConfirmed(false);
+    } catch (err) {
+      console.error('Unexpected error submitting deletion request:', err);
+      setSubmitError(
+        'We could not record your deletion request right now. Please try again or email'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -145,7 +208,9 @@ export const DeleteAccountPage: React.FC = () => {
                 </span>{' '}
                 and select <span className="font-semibold text-[#FBBF24]">Delete My Account</span>.
               </p>
-              <p className="mt-3 font-semibold text-[#F8F7FC]">Option B: Web Request &amp; Timeline</p>
+              <p className="mt-3 font-semibold text-[#F8F7FC]">
+                Option B: Web Request &amp; Timeline
+              </p>
               <p className="mt-1">
                 Submit the form below, confirm via your account email, and permanent removal is
                 completed within <strong className="text-[#F8F7FC]">30 days</strong>. Need help?
@@ -176,17 +241,16 @@ export const DeleteAccountPage: React.FC = () => {
                 </h2>
                 <p className="mt-1 text-sm text-[#A7A2BE]">
                   A confirmation step has been queued for{' '}
-                  <span className="font-mono text-[#F8F7FC]">{email}</span>. Once confirmed, your
-                  account and associated personal records will be permanently removed within 30
-                  days.
+                  <span className="font-mono text-[#F8F7FC]">{submittedEmail}</span>. Once
+                  confirmed, your account and associated personal records will be permanently
+                  removed within 30 days.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
-                    setEmail('');
-                    setUsername('');
-                    setConfirmed(false);
+                    setSubmittedEmail('');
+                    setSubmitError(null);
                   }}
                   className="mt-4 rounded-xl border border-[#2B2542] bg-[#17122B] px-4 py-2 text-xs font-bold text-[#F8F7FC] hover:border-[#FBBF24]/50"
                 >
@@ -209,10 +273,11 @@ export const DeleteAccountPage: React.FC = () => {
                 id="delete-email"
                 type="email"
                 required
+                disabled={isSubmitting}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 w-full rounded-xl border border-[#2B2542] bg-[#0D0A1A] px-4 py-3 text-sm text-[#F8F7FC] placeholder-[#A7A2BE]/50 focus:border-[#FBBF24] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#2B2542] bg-[#0D0A1A] px-4 py-3 text-sm text-[#F8F7FC] placeholder-[#A7A2BE]/50 focus:border-[#FBBF24] focus:outline-none disabled:opacity-60"
               />
             </div>
 
@@ -226,10 +291,11 @@ export const DeleteAccountPage: React.FC = () => {
               <input
                 id="delete-username"
                 type="text"
+                disabled={isSubmitting}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="@walker"
-                className="mt-1.5 w-full rounded-xl border border-[#2B2542] bg-[#0D0A1A] px-4 py-3 text-sm text-[#F8F7FC] placeholder-[#A7A2BE]/50 focus:border-[#FBBF24] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#2B2542] bg-[#0D0A1A] px-4 py-3 text-sm text-[#F8F7FC] placeholder-[#A7A2BE]/50 focus:border-[#FBBF24] focus:outline-none disabled:opacity-60"
               />
             </div>
 
@@ -239,9 +305,10 @@ export const DeleteAccountPage: React.FC = () => {
               </label>
               <select
                 id="delete-reason"
+                disabled={isSubmitting}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#2B2542] bg-[#0D0A1A] px-4 py-3 text-sm text-[#F8F7FC] focus:border-[#FBBF24] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#2B2542] bg-[#0D0A1A] px-4 py-3 text-sm text-[#F8F7FC] focus:border-[#FBBF24] focus:outline-none disabled:opacity-60"
               >
                 <option value="No longer using the app">No longer using the app</option>
                 <option value="Privacy preference">Privacy preference</option>
@@ -257,6 +324,7 @@ export const DeleteAccountPage: React.FC = () => {
                   id="delete-confirm"
                   type="checkbox"
                   required
+                  disabled={isSubmitting}
                   checked={confirmed}
                   onChange={(e) => setConfirmed(e.target.checked)}
                   className="mr-2 h-4 w-4 rounded border-[#2B2542] accent-[#FBBF24]"
@@ -266,11 +334,27 @@ export const DeleteAccountPage: React.FC = () => {
               </label>
             </div>
 
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#FB7185]/50 bg-[#FB7185]/15 px-4 py-3 text-xs leading-relaxed text-[#F8F7FC]"
+              >
+                {submitError}{' '}
+                <a
+                  href="mailto:support@minty.bio"
+                  className="font-mono text-[#FBBF24] underline hover:text-[#FB7185]"
+                >
+                  support@minty.bio
+                </a>
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full rounded-2xl bg-gradient-to-r from-[#FBBF24] to-[#F43F5E] px-6 py-3.5 text-sm font-bold text-[#0D0A1A] transition-all hover:brightness-110"
+              disabled={isSubmitting}
+              className="w-full rounded-2xl bg-gradient-to-r from-[#FBBF24] to-[#F43F5E] px-6 py-3.5 text-sm font-bold text-[#0D0A1A] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Request Permanent Account Deletion
+              {isSubmitting ? 'Submitting Request...' : 'Request Permanent Account Deletion'}
             </button>
           </form>
         )}
