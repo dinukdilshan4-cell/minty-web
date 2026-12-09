@@ -35,7 +35,7 @@ export const PrivacyPage: React.FC = () => {
               1. Overview &amp; Scope
             </h2>
             <p className="mt-2">
-              This Privacy Policy explains how <strong className="text-[#F8F7FC]">Minty Wellness Labs</strong>{' '}
+              This Privacy Policy explains how <strong className="text-[#F8F7FC]">Minty (minty.bio)</strong>{' '}
               (&ldquo;Minty,&rdquo; &ldquo;we,&rdquo; or &ldquo;us&rdquo;) handles personal
               information across the Minty mobile app and the Minty website. Minty is a daily
               walking and wellness rewards app built for users who are at least 13 years old (or

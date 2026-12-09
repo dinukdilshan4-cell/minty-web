@@ -36,7 +36,7 @@ export const TermsPage: React.FC = () => {
             </h2>
             <p className="mt-2">
               By accessing or using the Minty mobile app or website operated by{' '}
-              <strong className="text-[#F8F7FC]">Minty Wellness Labs</strong>, you agree to these
+              <strong className="text-[#F8F7FC]">Minty (minty.bio)</strong>, you agree to these
               Terms &amp; Conditions. You must be at least 13 years old (or the minimum legal age
               in your region) to create a Minty account and participate across its features.
             </p>

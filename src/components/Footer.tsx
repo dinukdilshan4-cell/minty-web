@@ -4,8 +4,6 @@ import { Mail } from 'lucide-react';
 import { MintyLogo } from './MintyLogo';
 
 export const Footer: React.FC = () => {
-  const currentYear = new Date().getFullYear();
-
   return (
     <footer className="border-t border-[#2B2542] bg-[#0D0A1A] py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -17,7 +15,7 @@ export const Footer: React.FC = () => {
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#A7A2BE]">
               Gamified Move-to-Earn wellness app by{' '}
-              <strong className="text-[#F8F7FC]">Minty Wellness Labs</strong>, built around daily
+              <strong className="text-[#F8F7FC]">Minty (minty.bio)</strong>, built around daily
               walking, streaks, mystery boxes, mini games, and community step challenges.
             </p>
           </div>
@@ -80,7 +78,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#2B2542]/80 pt-6 text-xs text-[#A7A2BE] sm:flex-row sm:items-center">
-          <p>&copy; {currentYear} Minty Wellness Labs. All rights reserved.</p>
+          <p>&copy; 2026 Minty (minty.bio). All rights reserved.</p>
           <a
             href="mailto:support@minty.bio"
             className="inline-flex items-center gap-1.5 font-mono text-[#FBBF24] transition-colors hover:text-[#FB7185]"
