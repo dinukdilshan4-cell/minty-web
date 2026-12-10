@@ -18,6 +18,10 @@ export const Footer: React.FC = () => {
               <strong className="text-[#F8F7FC]">Minty (minty.bio)</strong>, built around daily
               walking, streaks, mystery boxes, mini games, and community step challenges.
             </p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#2B2542] bg-[#17122B] px-3.5 py-1.5 text-xs font-semibold text-[#F8F7FC]">
+              <span className="h-2 w-2 rounded-full bg-[#FBBF24]" aria-hidden="true" />
+              Minty — Walk &amp; Earn Rewards — Coming Soon to Google Play
+            </p>
           </div>
 
           <div>
@@ -78,7 +82,10 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#2B2542]/80 pt-6 text-xs text-[#A7A2BE] sm:flex-row sm:items-center">
-          <p>&copy; 2026 Minty (minty.bio). All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p>&copy; 2026 Minty (minty.bio). All rights reserved.</p>
+            <span className="font-mono text-[#A7A2BE]">Verification: 2cf5</span>
+          </div>
           <a
             href="mailto:support@minty.bio"
             className="inline-flex items-center gap-1.5 font-mono text-[#FBBF24] transition-colors hover:text-[#FB7185]"
